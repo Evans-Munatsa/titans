@@ -1,0 +1,154 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+// -----------------------------------------------------
+//  User & Roles
+// -----------------------------------------------------
+model User {
+  id        String   @id @default(cuid())
+  name      String?
+  email     String   @unique
+  password  String
+  role      Role     @default(EDITOR)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  posts     BlogPost[]
+  events    Event[]
+}
+
+enum Role {
+  ADMIN
+  EDITOR
+}
+
+// -----------------------------------------------------
+//  Pages (CMS-driven or Static)
+// -----------------------------------------------------
+model Page {
+  id          String      @id @default(cuid())
+  title       String
+  slug        String      @unique
+  content     Json?                       // For page-builder components
+  status      PageStatus  @default(PUBLISHED)
+  seoTitle    String?
+  seoDesc     String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  // Allows a page to be fixed (Home, About, etc.)
+  isSystemPage Boolean    @default(false)
+}
+
+enum PageStatus {
+  DRAFT
+  PUBLISHED
+}
+
+// -----------------------------------------------------
+//  Blog System
+// -----------------------------------------------------
+model BlogPost {
+  id          String       @id @default(cuid())
+  title       String
+  slug        String       @unique
+  excerpt     String?
+  content     Json?                        // Rich-text/blocks
+  status      PostStatus   @default(DRAFT)
+  publishedAt DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  // relational
+  authorId    String?
+  author      User?        @relation(fields: [authorId], references: [id])
+
+  categories  Category[]   @relation("PostCategories")
+  tags        Tag[]        @relation("PostTags")
+
+  seoTitle    String?
+  seoDesc     String?
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+}
+
+// Blog Categories
+model Category {
+  id     String      @id @default(cuid())
+  name   String
+  slug   String      @unique
+  posts  BlogPost[]  @relation("PostCategories")
+}
+
+// Blog Tags
+model Tag {
+  id     String      @id @default(cuid())
+  name   String
+  slug   String      @unique
+  posts  BlogPost[]  @relation("PostTags")
+}
+
+// -----------------------------------------------------
+//  Events System
+// -----------------------------------------------------
+model Event {
+  id          String      @id @default(cuid())
+  title       String
+  slug        String      @unique
+  description String?
+  location    String?
+  startDate   DateTime
+  endDate     DateTime?
+  featuredImg String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  // relational
+  createdById String?
+  createdBy   User?       @relation(fields: [createdById], references: [id])
+
+  seoTitle    String?
+  seoDesc     String?
+}
+
+// -----------------------------------------------------
+//  Media Library
+// -----------------------------------------------------
+model Media {
+  id         String    @id @default(cuid())
+  url        String
+  fileName   String?
+  fileType   String?
+  fileSize   Int?
+  uploadedAt DateTime  @default(now())
+  uploadedBy String?
+}
+
+// -----------------------------------------------------
+//  For Page Builder Blocks (Optional, future expansion)
+// -----------------------------------------------------
+// model PageBlock {
+//   id        String   @id @default(cuid())
+//   pageId    String
+//   type      String             // "text", "image", "hero", "section", etc.
+//   order     Int
+//   data      Json               // block-specific content
+
+//   page      Page    @relation(fields: [pageId], references: [id])
+// }
