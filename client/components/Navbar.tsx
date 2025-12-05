@@ -55,11 +55,11 @@ export default function Navbar() {
 
                 {/* Nav Links */}
                 <ul className="hidden md:flex items-center gap-10 font-semibold text-white text-sm">
-                    <li><Link href="#" className="hover:text-primary">About</Link></li>
-                    <li><Link href="#" className="hover:text-primary">Services</Link></li>
-                    <li><Link href="#" className="hover:text-primary">Resources</Link></li>
-                    <li><Link href="#" className="hover:text-primary">Stories+Impact</Link></li>
-                    <li><Link href="#" className="hover:text-primary">Get in Touch</Link></li>
+                    <li><Link href="/About" className="hover:text-primary">About</Link></li>
+                    <li><Link href="/Services" className="hover:text-primary">Services</Link></li>
+                    <li><Link href="/Resources" className="hover:text-primary">Resources</Link></li>
+                    <li><Link href="/Stories" className="hover:text-primary">Stories+Impact</Link></li>
+                    <li><Link href="/Contact" className="hover:text-primary">Get in Touch</Link></li>
                 </ul>
 
                 {/* Search Button */}
